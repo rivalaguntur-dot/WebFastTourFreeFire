@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAST TOUR Free Fire</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#2a2a3a;
+  --orange:#ff7a00;--yellow:#ffd23f;--red:#ff3d3d;--green:#38d27a;
+  --text:#f5f5fa;--muted:#9b9bb0;--blue:#00b4ff;
+  --sidebar:230px;
+}
+html,body{min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+button{font-family:inherit;border:none;cursor:pointer}
+.hidden{display:none!important}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);background:linear-gradient(180deg,#120a06,#0a0a10);border-right:1px solid var(--line);padding:22px 16px;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;gap:6px;z-index:20}
+.main{margin-left:var(--sidebar);flex:1;min-width:0;padding-bottom:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;letter-spacing:1px;padding:4px 8px 22px}
+.logo-ic{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--red));display:grid;place-items:center;font-size:1.2rem;box-shadow:0 0 20px rgba(255,122,0,.5)}
+.logo b{color:var(--orange)}
+.menu a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:700;cursor:pointer;transition:.2s}
+.menu a:hover{background:var(--panel);color:var(--text)}
+.menu a.aktif{background:linear-gradient(90deg,rgba(255,122,0,.25),rgba(255,210,63,.08));color:var(--yellow);box-shadow:inset 3px 0 0 var(--orange)}
+.menu .ic{width:22px;text-align:center;font-size:1.05rem}
+.side-foot{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem;color:var(--muted)}
+.side-foot strong{color:var(--yellow);display:block;font-size:1.4rem;margin-top:4px}
+.bottomnav{display:none}
+
+/* HALAMAN */
+.page{display:none}
+.page.active{display:block}
+
+/* HERO */
+.hero{position:relative;min-height:340px;border-radius:24px;overflow:hidden;margin:24px 32px 0;background:#0b0b14 url('img/hex-biru.jpg') center/cover;border:1px solid var(--line);display:flex;align-items:center}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,16,.95) 25%,rgba(10,10,16,.2) 70%)}
+.hero-teks{position:relative;z-index:2;padding:40px;max-width:560px}
+.hero-tag{display:inline-block;background:var(--yellow);color:#111;font-weight:900;font-size:.75rem;padding:5px 12px;border-radius:6px;letter-spacing:1px;text-transform:uppercase}
+.hero h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1;margin:16px 0 12px;text-transform:uppercase;font-style:italic}
+.hero h1 span{background:linear-gradient(90deg,var(--yellow),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#cfcfe0;margin-bottom:22px}
+.karakter{position:absolute;right:-20px;bottom:-10px;height:110%;z-index:1;filter:drop-shadow(0 0 30px rgba(255,122,0,.35));pointer-events:none}
+
+.blok{margin:20px 32px 0}
+
+/* STATISTIK */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 32px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat small{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;display:block}
+.stat b{display:block;font-size:1.8rem;font-weight:900;margin-top:4px}
+.stat b.o{color:var(--orange)} .stat b.y{color:var(--yellow)} .stat b.g{color:var(--green)}
+
+/* JADWAL TURNAMEN */
+.jadwal-box{background:linear-gradient(135deg,rgba(255,122,0,.15),rgba(255,210,63,.04));border:1px solid var(--orange);border-radius:18px;padding:20px 22px}
+.jadwal-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.jadwal-head small{color:var(--yellow);font-weight:900;text-transform:uppercase;letter-spacing:.8px;font-size:.8rem}
+.jadwal-head .tgl{color:var(--muted);font-size:.88rem}
+.hitung{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hitung div{background:var(--bg);border:1px solid var(--line);border-radius:14px;text-align:center;padding:14px 4px}
+.hitung b{display:block;font-size:2rem;font-weight:900;color:var(--orange);line-height:1;font-variant-numeric:tabular-nums}
+.hitung span{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-top:8px;letter-spacing:.6px}
+.jadwal-kosong{color:var(--muted);font-size:.95rem;line-height:1.6}
+.jadwal-kosong b{color:var(--text);font-size:1.1rem;display:block;margin-bottom:4px}
+
+/* SECTION */
+.section{padding:30px 32px 0}
+.section-head h2{font-size:1.4rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px}
+.section-head h2 span{color:var(--orange)}
+
+/* KARTU MODE */
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.mode{position:relative;height:300px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:#0b0b14;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;align-items:flex-end}
+.mode:hover{transform:translateY(-5px);border-color:var(--orange);box-shadow:0 14px 40px rgba(255,122,0,.3)}
+.mode .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;transition:.3s}
+.mode:hover .bg{opacity:.75;transform:scale(1.05)}
+.mode-1 .bg{background-image:url('img/hex-ungu.jpg')}
+.mode-2 .bg{background-image:url('img/hex-biru.jpg')}
+.mode::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(10,10,16,.96) 85%)}
+.mode .figur{position:absolute;right:10px;top:10px;height:85%;z-index:1;filter:drop-shadow(0 0 22px rgba(255,122,0,.4));transition:.3s}
+.mode:hover .figur{transform:scale(1.04) translateY(-4px)}
+.mode-isi{position:relative;z-index:2;padding:22px;width:100%}
+.badge-mode{display:inline-block;font-size:.72rem;font-weight:900;padding:4px 10px;border-radius:6px;background:var(--blue);color:#06121c;letter-spacing:.5px}
+.mode-2 .badge-mode{background:var(--red);color:#fff}
+.mode h3{font-size:2.2rem;font-weight:900;font-style:italic;margin:10px 0 4px;text-transform:uppercase}
+.mode p{color:#c8c8d8;font-size:.92rem;max-width:70%}
+.mode .cta{display:inline-block;margin-top:14px;background:var(--yellow);color:#111;font-weight:900;padding:10px 18px;border-radius:10px;font-size:.9rem}
+
+/* TOMBOL */
+.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:linear-gradient(90deg,var(--orange),var(--yellow));color:#111;font-weight:900;font-size:.95rem;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-small{padding:7px 13px;font-size:.85rem}
+.btn-block{width:100%;display:block;text-align:center;padding:15px;font-size:1.05rem;margin-top:16px}
+
+/* PANEL & FORM */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.judul{font-size:1.5rem;font-weight:900;text-transform:uppercase;font-style:italic;margin-bottom:12px}
+.judul span{color:var(--yellow)}
+.sub{margin:22px 0 10px;color:var(--orange);font-size:.9rem;text-transform:uppercase;letter-spacing:.8px;font-weight:900}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:6px;font-size:.88rem;color:var(--muted)}
+input[type=text],input[type=tel],input[type=password],input[type=datetime-local],input[type=number],select{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:1rem;outline:none}
+input:focus,select:focus{border-color:var(--orange)}
+.bet-grid,.pay-grid{display:grid;gap:10px}
+.bet-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.pay-grid{grid-template-columns:1fr 1fr}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800;padding:13px 8px;cursor:pointer;text-align:center;transition:.2s}
+.opt:hover{border-color:var(--yellow)}
+.opt.active{background:linear-gradient(90deg,var(--orange),var(--yellow));color:#111;border-color:transparent}
+.pay-option{cursor:pointer}
+.pay-option input{display:none}
+.pay-option span{display:block;text-align:center;padding:15px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-weight:800}
+.pay-option input:checked+span{border-color:var(--orange);background:rgba(255,122,0,.12);color:var(--yellow)}
+.qris-box{margin-top:16px;padding:20px;text-align:center;background:var(--bg);border:1px dashed var(--orange);border-radius:14px}
+.qris-box img{max-width:220px;width:100%;border-radius:12px;background:#fff;padding:8px}
+.qris-box p{color:var(--muted);margin-bottom:10px;font-size:.9rem}
+.summary{margin-top:22px;padding:16px;background:var(--bg);border-radius:14px;border-left:4px solid var(--yellow);line-height:1.8;font-size:.95rem}
+.summary:empty{display:none}
+.form-wrap{max-width:620px;margin:0 auto}
+.msg{color:var(--muted);font-size:.9rem;margin-top:10px}
+.msg.err{color:#ffb3b3;background:#3a1212;border:1px solid var(--red);padding:10px 14px;border-radius:12px}
+.msg.ok{color:var(--green);background:rgba(56,210,122,.1);border:1px solid var(--green);padding:10px 14px;border-radius:12px}
+.msg:empty{display:none}
+
+/* MODAL & TOAST */
+.overlay{position:fixed;inset:0;background:rgba(5,5,10,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--panel);border:1px solid var(--orange);border-radius:20px;padding:26px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(255,122,0,.25);text-align:center}
+.modal .ikon{font-size:2.4rem;margin-bottom:8px}
+.modal h3{font-size:1.25rem;font-weight:900;text-transform:uppercase;font-style:italic;margin-bottom:8px}
+.modal p{color:var(--muted);font-size:.95rem;line-height:1.5}
+.modal .aksi{display:flex;gap:10px;margin-top:20px}
+.modal .aksi button{flex:1}
+.toast-wrap{position:fixed;top:18px;right:18px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{background:var(--panel);border-left:4px solid var(--yellow);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.92rem;animation:masuk .25s ease}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--red)}
+@keyframes masuk{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* RUANG TUNGGU */
+.progress{height:14px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));box-shadow:0 0 14px var(--orange);transition:width .4s}
+.tim-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.tim{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.tim::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.tim.saya{border-color:var(--yellow)}
+.tim.saya::before{background:var(--yellow)}
+.tim-no{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-weight:900;color:var(--orange);flex-shrink:0}
+.tim small{color:var(--muted)}
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:.7rem;font-weight:900;background:var(--yellow);color:#111;margin-left:6px;vertical-align:middle}
+
+/* JADWAL LAGA */
+.grup-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
+.grup-head h4{font-size:.95rem;font-weight:900;text-transform:uppercase;color:var(--orange);letter-spacing:.8px}
+.match-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}
+.st{display:inline-block;padding:4px 10px;border-radius:6px;font-size:.7rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.st.tunggu{background:var(--blue);color:#06121c}
+.st.open{background:var(--green);color:#06140c;animation:kedip 1.2s infinite}
+.st.tutup{background:var(--red);color:#fff}
+.st.selesai{background:var(--yellow);color:#111}
+@keyframes kedip{50%{opacity:.55}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.mhead small{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase}
+.room-box{margin-top:10px;padding:12px;border-radius:12px;background:rgba(56,210,122,.08);border:1px dashed var(--green);font-size:.9rem;line-height:1.7}
+.room-box b{color:var(--green);font-variant-numeric:tabular-nums}
+.hitung-kecil{font-size:1rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
+
+/* LABEL WIN / ELIMINASI */
+.tag{display:inline-block;font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:6px;text-transform:uppercase;vertical-align:middle}
+.tag.win{background:var(--green);color:#06140c}
+.tag.elim{background:var(--red);color:#fff}
+
+/* BRACKET & JUARA */
+.bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:26px;overflow-x:auto;padding-bottom:12px}
+.kolom h3{color:var(--orange);text-transform:uppercase;font-size:.85rem;margin-bottom:14px;text-align:center;letter-spacing:1px;font-weight:900}
+.match{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;position:relative}
+.match::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--orange);border-radius:3px}
+.slot{padding:10px 12px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:800;font-size:.95rem}
+.slot.menang{border:1px solid var(--green);color:var(--green)}
+.slot.kalah{opacity:.6}
+.slot.kosong{color:var(--muted);font-weight:400;font-style:italic}
+.slot .no{color:var(--orange);font-weight:900}
+.waktu{font-size:.85rem;color:var(--muted);margin-top:8px}
+.juara-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
+.jcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;position:relative;overflow:hidden}
+.jcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
+.jcard small{display:block;color:var(--muted);font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.8px}
+.jcard b{display:block;font-size:1.25rem;font-weight:900;margin:8px 0 4px;word-break:break-word}
+.jcard span{color:var(--muted);font-size:.88rem}
+.jcard.j1{border-color:var(--yellow)}
+.jcard.j1::before{background:var(--yellow)}
+.jcard.j1 b{color:var(--yellow)}
+.jcard.j2::before{background:#c0c0cc}
+.jcard.j3{border-color:var(--orange)}
+.jcard.j3::before{background:var(--orange)}
+.jcard.j3 b{color:var(--orange)}
+
+/* RULES */
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rcard h3{font-size:1rem;font-weight:900;text-transform:uppercase;color:var(--orange);margin-bottom:12px;letter-spacing:.6px}
+.rcard ul{list-style:none;display:grid;gap:8px}
+.rcard li{font-size:.92rem;line-height:1.5;color:#dcdce6;padding-left:2px}
+.rwarn{border-color:var(--red);background:rgba(255,61,61,.08)}
+.rwarn h3{color:var(--red)}
+.rcard.full{grid-column:1/-1}
+
+/* ADMIN */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase}
+.match-admin{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.match-admin .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-weight:800;align-items:center}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row-inline .field{flex:1;min-width:220px;margin:0}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;color:var(--muted);font-size:.9rem}
+.admin-bar b{color:var(--green)}
+
+#statusBox{margin:16px 32px 0;padding:12px 16px;border-radius:14px;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;font-size:.88rem;word-break:break-word;line-height:1.5}
+#statusBox.hidden{display:none}
+#statusBox button{margin-top:8px}
+footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8rem}
+
+/* HP */
+@media(max-width:860px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding-bottom:86px}
+  .hero,.stats,.blok,.section,#statusBox{margin-left:16px;margin-right:16px}
+  .section{padding-left:0;padding-right:0}
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat b{font-size:1.3rem}
+  .hero-teks{padding:24px}
+  .karakter{height:90%;right:-30px;opacity:.9}
+  .jadwal-box{padding:16px}
+  .hitung{gap:6px}
+  .hitung b{font-size:1.5rem}
+  .hitung div{padding:10px 2px}
+  .mode-grid{grid-template-columns:1fr}
+  .mode{height:240px}
+  .mode p{max-width:90%}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,16,.96);border-top:1px solid var(--line);z-index:30;padding:8px 4px 10px;justify-content:space-around;backdrop-filter:blur(8px)}
+  .bottomnav a{flex:1;text-align:center;color:var(--muted);font-size:.66rem;font-weight:800;text-decoration:none;cursor:pointer;padding:6px 0}
+  .bottomnav a .ic{display:block;font-size:1.2rem;margin-bottom:2px}
+  .bottomnav a.aktif{color:var(--yellow)}
+  .bracket{grid-auto-columns:minmax(270px,85vw)}
+  .pay-grid{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .toast-wrap{left:14px;right:14px;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-ic">🔥</div><div>FAST TOUR<br><b>FREE FIRE</b></div></div>
+    <nav class="menu">
+      <a data-go="home" class="aktif"><span class="ic">🏠</span>Beranda</a>
+      <a data-go="tunggu"><span class="ic">⏳</span>Ruang Tunggu</a>
+      <a data-go="bracket"><span class="ic">🏆</span>Bracket</a>
+      <a data-go="rules"><span class="ic">📜</span>Rules</a>
+      <a data-go="admin"><span class="ic">🛡️</span>Admin</a>
+    </nav>
+    <div class="side-foot">Tim terdaftar<strong id="sideJumlah">0 / 8</strong></div>
+  </aside>
+
+  <main class="main">
+    <div id="statusBox" class="hidden"></div>
+
+    <!-- BERANDA -->
+    <div id="page-home" class="page active">
+      <section class="hero">
+        <div class="hero-teks">
+          <span class="hero-tag">Turnamen Aktif</span>
+          <h1>Fast Tour<br><span>Free Fire</span></h1>
+          <p>Pilih mode, daftar, pasang taruhan, dan masuk turnamen. Tim dikocok otomatis saat pendaftaran penuh.</p>
+          <button class="btn" data-go="tunggu">Lihat Ruang Tunggu →</button>
+        </div>
+        <img class="karakter" src="img/karakter.png" alt="" onerror="this.remove()">
+      </section>
+
+      <section class="stats">
+        <div class="stat"><small>Tim Terdaftar</small><b class="o" id="statTim">0</b></div>
+        <div class="stat"><small>Slot Tersisa</small><b class="y" id="statSisa">8</b></div>
+        <div class="stat"><small>Status</small><b class="g" id="statStatus">Buka</b></div>
+      </section>
+
+      <div class="blok">
+        <div class="jadwal-box" id="jadwalBeranda"></div>
+      </div>
+
+      <section class="section">
+        <div class="section-head"><h2>Pilih <span>Mode</span></h2></div>
+        <div class="mode-grid">
+          <div class="mode mode-1" data-mode="1vs1">
+            <div class="bg"></div>
+            <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
+            <div class="mode-isi">
+              <span class="badge-mode">SOLO</span>
+              <h3>1 VS 1</h3>
+              <p>Duel satu lawan satu. Murni skill, tanpa tim.</p>
+              <span class="cta">Daftar Sekarang →</span>
+            </div>
+          </div>
+          <div class="mode mode-2" data-mode="2vs2">
+            <div class="bg"></div>
+            <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
+            <div class="mode-isi">
+              <span class="badge-mode">DUO</span>
+              <h3>2 VS 2</h3>
+              <p>Bawa partnermu dan kalahkan dua lawan sekaligus.</p>
+              <span class="cta">Daftar Sekarang →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer>© 2026 Fast Tour Free Fire</footer>
+    </div>
+
+    <!-- PENDAFTARAN -->
+    <div id="page-daftar" class="page">
+      <section class="section">
+        <div class="form-wrap panel">
+          <h2 class="judul" id="judulDaftar">Pendaftaran</h2>
+          <form id="formDaftar" novalidate>
+            <h3 class="sub">Data Player 1</h3>
+            <div class="field"><label for="nama1">Nama Player</label><input type="text" id="nama1" placeholder="Nama in-game"></div>
+
+            <div id="player2" class="hidden">
+              <h3 class="sub">Data Player 2 (Partner)</h3>
+              <div class="field"><label for="nama2">Nama Player</label><input type="text" id="nama2" placeholder="Nama in-game partner"></div>
+            </div>
+
+            <h3 class="sub">Pilih Taruhan</h3>
+            <div class="bet-grid" id="betGrid"></div>
+
+            <h3 class="sub">Metode Pembayaran</h3>
+            <div class="pay-grid">
+              <label class="pay-option"><input type="radio" name="bayar" value="Cash" checked><span>💵 Cash</span></label>
+              <label class="pay-option"><input type="radio" name="bayar" value="QRIS"><span>📱 QRIS All Payment</span></label>
+            </div>
+
+            <div id="qrisBox" class="qris-box hidden">
+              <p>Scan QRIS berikut untuk membayar</p>
+              <img id="qrisImg" alt="QRIS All Payment">
+              <p id="qrisNote" class="hidden" style="color:var(--yellow)">QRIS belum tersedia. Letakkan qris.png di folder yang sama.</p>
+            </div>
+
+            <div class="summary" id="summary"></div>
+            <div id="formMsg" class="msg"></div>
+            <button type="submit" class="btn btn-block">Daftar & Masuk Ruang Tunggu</button>
+          </form>
+          <button class="btn btn-ghost btn-block" data-go="home">← Kembali</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- RUANG TUNGGU -->
+    <div id="page-tunggu" class="page">
+      <section class="section">
+        <div class="panel">
+          <h2 class="judul">Ruang <span>Tunggu</span></h2>
+          <div class="jadwal-box" id="jadwalTunggu" style="margin:14px 0"></div>
+          <p id="tungguInfo" class="msg"></p>
+          <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+          <div id="tungguAksi"></div>
+          <h3 class="sub">Daftar Tim</h3>
+          <div class="tim-list" id="listTim"></div>
+          <h3 class="sub">Jadwal Laga</h3>
+          <div id="listMatch"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BRACKET -->
+    <div id="page-bracket" class="page">
+      <section class="section">
+        <h2 class="judul">Bracket <span>Turnamen</span></h2>
+        <div id="bracketWrap"></div>
+      </section>
+    </div>
+
+    <!-- RULES -->
+    <div id="page-rules" class="page">
+      <section class="section">
+        <h2 class="judul">📑 Rules <span>FT CS</span></h2>
+        <p class="msg" style="margin-bottom:18px">⚠️ <b style="color:var(--yellow)">INGAT: BEDA ADMIN BEDA RULES!</b></p>
+        <div class="rules-grid">
+
+          <div class="rcard rwarn">
+            <h3>❗ Peringatan Reff</h3>
+            <ul>
+              <li>❗ ALL NO REFF ~ MAKSA REFF = HANGUS</li>
+              <li>❗ BISA REFF KALO KALIAN TF NYA LEBIH</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>✅ Yang Diperbolehkan</h3>
+            <ul>
+              <li>✅ 11/22 GAK BOLEH JONA</li>
+              <li>✅ 33/44 BOLEH JONA / KURUNG</li>
+              <li>✅ BOLEH SEMUA SKIN SG2</li>
+              <li>✅ PET : FALCO, PANTHER ~ KALO BISA LEPAS PET</li>
+              <li>✅ SKIL KARAKTER : ALOK, KELLY, CAROLINE, HAYATO</li>
+              <li>✅ 11 OFF TUPAI LANGIT</li>
+              <li>✅ 22 - 44 ON TUPAI LANGIT</li>
+              <li>✅ BOLEH END ANIMASI</li>
+              <li>✅ ALL DEVICE (BOLEH MACRO, KALO KE2 PIHAK SETUJU)</li>
+              <li>✅ BOLEH PAKE SEMUA BUNDLE</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>🚫 Yang Tidak Boleh</h3>
+            <ul>
+              <li>❌ NO PC PASTINYA</li>
+              <li>❌ NO MOBILADOR</li>
+              <li>❌ NO CHARACTER CEWEK</li>
+              <li>❌ NO API UNGGUN</li>
+              <li>❌ NO LANTAI 2 / ATAP</li>
+              <li>❌ NO KOLONG CT</li>
+              <li>❌ NO SEPATU TERBANG</li>
+              <li>❌ NO CHITE / SC / VVIP / SEJENISNYA</li>
+              <li>❌ NO LOADOUT</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>🎯 Headshot</h3>
+            <ul>
+              <li>📢 MINIMAL RASIO HEADSHOT 88-90%</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>🏠 Rules Room Baru</h3>
+            <ul>
+              <li>🎮 GAME PLAY EVENT NO / OFF</li>
+              <li>🔫 FRIENDLY FIRE OFF / NO</li>
+              <li>🧠 SKILL BAN &amp; PICK OFF / NO</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>⚙️ Setingan Room</h3>
+            <ul>
+              <li>🏪 CRAZY STORE</li>
+              <li>🔁 RONDE 13</li>
+              <li>🪙 KOIN 1500</li>
+              <li>🧱 BATAS THROWBLE - TIDAK</li>
+              <li>💥 DMG SAAT JATUH - ON</li>
+              <li>🎒 LOADOUT - OFF</li>
+              <li>🪂 AIRDROP - OFF</li>
+              <li>🔢 AMNO TAK TERBATAS</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>🚫 Rules In Game</h3>
+            <ul>
+              <li>🔫 SENJATA SG2 ONLY RONDE 00</li>
+              <li>🙅 GAK PERLU SS00</li>
+              <li>👊 DMG TINJU - DIS</li>
+              <li>🔫 DMG PISTOL / USP DIS</li>
+              <li>🗣️ SURCIN DIS - NO DRAMA</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>📸 SS00</h3>
+            <ul>
+              <li>📸 SS00 LEVEL 15 KEBAWAH</li>
+            </ul>
+          </div>
+
+          <div class="rcard">
+            <h3>⏱️ Batas Waktu</h3>
+            <ul>
+              <li>⏳ 15 MENIT SETELAH OPR (SUDAH TERMASUK TOLERANSI)</li>
+              <li>🕌 15 MENIT WAKTU TOLERANSI IBADAH</li>
+            </ul>
+          </div>
+
+          <div class="rcard full">
+            <h3>📢 Rules Tambahan 🚫</h3>
+            <ul>
+              <li>🚫 SALAH BUAT ROOM - BOLEH RM KALO BELUM DMG</li>
+              <li>🚫 MENTAL DI SS00 - BOLEH RM KALO BELUM DMG</li>
+              <li>🚫 MAKS RM 2X</li>
+              <li>🚫 KETAHUAN PAKE FILE DIS</li>
+              <li>🚫 KECIDUK PAKE APK PIHAK KE-3 DIS (ZAYON - NEBULA - RED CORNER - RESO)</li>
+              <li>⌛ 30 MENIT BUYER OFF / GA ADA KABAR AUTO DISKUALIFIKASI</li>
+            </ul>
+          </div>
+
+          <div class="rcard full">
+            <h3>ℹ️ Catatan</h3>
+            <ul>
+              <li>ℹ️ SELAIN YANG TERCANTUM DI ATAS, IKUTI RULES ROOM BIASA!</li>
+              <li>⛔ MELANGGAR RULES DI ATAS, DIS NO TOLERANSI</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="page-admin" class="page">
+      <section class="section">
+        <div id="adminWrap"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="bottomnav">
+  <a data-go="home" class="aktif"><span class="ic">🏠</span>Beranda</a>
+  <a data-go="tunggu"><span class="ic">⏳</span>Tunggu</a>
+  <a data-go="bracket"><span class="ic">🏆</span>Bracket</a>
+  <a data-go="rules"><span class="ic">📜</span>Rules</a>
+  <a data-go="admin"><span class="ic">🛡️</span>Admin</a>
+</nav>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== PENGATURAN =====
+const CONFIG = {
+  SUPABASE_URL: 'https://rotvkrhbhxjqrfyxrlxa.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_BC5_EDF5BCT77Eiy7Te1Yg_67tizi5E',
+  BETS: [500, 1000, 2000, 3000, 4000, 5000],
+  QRIS_SRC: 'qris.png',
+  PASSWORD_ADMIN: 'admin123',
+  DURASI_JOIN_DEFAULT: 10, // menit
+  // Hadiah per format (hanya juara 1 dan juara 2)
+  HADIAH: {
+    4: { juara1: 10000, juara2: 5000 },
+    8: { juara1: 25000, juara2: 10000 }
+  }
+};
+
+// Jumlah tim sesuai format yang dipilih admin (4 atau 8)
+const maxTim = () => (db.format === 4 ? 4 : 8);
+
+// ===== UTILITAS =====
+const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const namaTim = t => t.mode === '2vs2' ? `${t.nama1} & ${t.nama2}` : t.nama1;
+const cariTim = id => db.tim.find(t => t.id === id);
+const cariMatch = id => db.bracket.find(m => m.id === id);
+const acakArray = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const URUT_MATCH = ['QF-1', 'QF-2', 'QF-3', 'QF-4', 'SF-1', 'SF-2', 'F'];
+const TAHAP = ['Perempat Final', 'Semifinal', 'Final'];
+const bracketTerurut = () => [...db.bracket].sort((a, b) => {
+  const ia = URUT_MATCH.indexOf(a.id), ib = URUT_MATCH.indexOf(b.id);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+});
+const pesanError = e => [e?.message, e?.code && 'kode: ' + e.code, e?.details, e?.hint && 'hint: ' + e.hint].filter(Boolean).join(' | ') || String(e);
+const keLokal = iso => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const dua = n => String(n).padStart(2, '0');
+const waktuTampil = w => w ? new Date(w).toLocaleString('id-ID', {dateStyle:'full', timeStyle:'short'}) : '-';
+const fmtSisa = ms => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s % 3600 / 60))}:${dua(s % 60)}`;
+};
+
+// ===== NOTIFIKASI & DIALOG =====
+function toast(pesan, tipe = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipe;
+  el.textContent = pesan;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function tanya(judul, pesan, labelYa = 'Ya, lanjutkan', bahaya = false) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `
+      <div class="modal">
+        <div class="ikon">${bahaya ? '⚠️' : '🔥'}</div>
+        <h3>${esc(judul)}</h3>
+        <p>${esc(pesan)}</p>
+        <div class="aksi">
+          <button class="btn btn-ghost" data-p="0">Batal</button>
+          <button class="btn ${bahaya ? 'btn-danger' : ''}" data-p="1">${esc(labelYa)}</button>
+        </div>
+      </div>`;
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('[data-p]');
+      if (!b && e.target !== ov) return;
+      ov.remove();
+      resolve(b ? b.dataset.p === '1' : false);
+    });
+    document.body.appendChild(ov);
+  });
+}
+
+function tampilError(pesan) {
+  const box = $('statusBox');
+  box.className = '';
+  box.innerHTML = `${esc(pesan)}<br><button class="btn btn-small" onclick="location.reload()">Coba lagi</button>`;
+}
+function sembunyikanError() { $('statusBox').className = 'hidden'; }
+function setFormMsg(teks, ok = false) {
+  const el = $('formMsg');
+  el.className = 'msg ' + (teks ? (ok ? 'ok' : 'err') : '');
+  el.textContent = teks;
+}
+window.addEventListener('error', e => tampilError('Error script: ' + e.message));
+window.addEventListener('unhandledrejection', e => tampilError('Error: ' + pesanError(e.reason)));
+
+// ===== KONEKSI SUPABASE =====
+if (typeof supabase === 'undefined') tampilError('Library Supabase gagal dimuat. Periksa koneksi internet HP.');
+const sb = (typeof supabase !== 'undefined') ? supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY) : null;
+
+// ===== STATE =====
+let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8 };
+let mode = '1vs1', taruhan = CONFIG.BETS[0], halamanAktif = 'home';
+let adminOk = sessionStorage.getItem('ff_admin') === '1';
+
+// ===== DATABASE =====
+async function muatData() {
+  const [t, b, p] = await Promise.all([
+    sb.from('tim').select('*').order('urut'),
+    sb.from('bracket').select('*'),
+    sb.from('pengaturan').select('*')
+  ]);
+  if (t.error) throw t.error;
+  if (b.error) throw b.error;
+  if (p.error) throw p.error;
+  db.tim = t.data || [];
+  db.bracket = b.data || [];
+  const pengaturan = p.data || [];
+  db.mulai = pengaturan.find(x => x.kunci === 'mulai')?.nilai || '';
+  db.mvp = pengaturan.find(x => x.kunci === 'mvp')?.nilai || '';
+  db.format = parseInt(pengaturan.find(x => x.kunci === 'format')?.nilai, 10) === 4 ? 4 : 8;
+}
+
+function mulaiRealtime() {
+  sb.channel('ff-realtime')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tim' }, muatUlang)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bracket' }, muatUlang)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'pengaturan' }, muatUlang)
+    .subscribe();
+}
+
+async function muatUlang() {
+  try { await muatData(); sembunyikanError(); } catch (e) { console.error(e); }
+  render();
+}
+
+function render() {
+  updateBeranda();
+  renderJadwal();
+  if (halamanAktif === 'tunggu') renderTunggu();
+  if (halamanAktif === 'bracket') renderBracket();
+  if (halamanAktif === 'admin') renderAdmin();
+}
+
+function updateBeranda() {
+  const n = db.tim.length;
+  $('statTim').textContent = n;
+  $('statSisa').textContent = Math.max(0, maxTim() - n);
+  $('statStatus').textContent = pendaftaranPenuh() ? 'Penuh' : 'Buka';
+  $('sideJumlah').textContent = n + ' / ' + maxTim();
+}
+
+// ===== JADWAL TURNAMEN =====
+function jadwalHtml() {
+  if (!db.mulai) {
+    return `<div class="jadwal-kosong"><b>Belum dijadwalkan</b>Admin belum menentukan waktu mulai turnamen.</div>`;
+  }
+  const mulai = new Date(db.mulai);
+  const tanggal = mulai.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+  const head = `<div class="jadwal-head"><small>Jadwal Mulai</small><span class="tgl">${esc(tanggal)}</span></div>`;
+  const sisa = mulai.getTime() - Date.now();
+  if (sisa <= 0) return head + `<div class="jadwal-kosong"><b>Turnamen sudah dimulai</b></div>`;
+  const hari = Math.floor(sisa / 86400000);
+  const jam = Math.floor(sisa % 86400000 / 3600000);
+  const menit = Math.floor(sisa % 3600000 / 60000);
+  const detik = Math.floor(sisa % 60000 / 1000);
+  return head + `
+    <div class="hitung">
+      <div><b>${dua(hari)}</b><span>Hari</span></div>
+      <div><b>${dua(jam)}</b><span>Jam</span></div>
+      <div><b>${dua(menit)}</b><span>Menit</span></div>
+      <div><b>${dua(detik)}</b><span>Detik</span></div>
+    </div>`;
+}
+
+function renderJadwal() {
+  const isi = jadwalHtml();
+  $('jadwalBeranda').innerHTML = isi;
+  $('jadwalTunggu').innerHTML = isi;
+}
+
+// Satu timer untuk semua tampilan yang berubah tiap detik
+setInterval(() => {
+  renderJadwal();
+  if (halamanAktif === 'tunggu') renderTunggu();
+  if (halamanAktif === 'bracket') renderBracket();
+}, 1000);
+
+// ===== STATUS LAGA =====
+function statusMatch(m) {
+  if (m.pemenang) return { kode: 'selesai', teks: 'Selesai' };
+  if (!m.waktu) return { kode: 'belum', teks: 'Belum dijadwalkan' };
+  const mulai = new Date(m.waktu).getTime();
+  const durasi = (Number(m.durasi_join) || CONFIG.DURASI_JOIN_DEFAULT) * 60000;
+  const now = Date.now();
+  if (now < mulai) return { kode: 'tunggu', teks: 'Menunggu jadwal', sisa: mulai - now };
+  if (now < mulai + durasi) return { kode: 'open', teks: 'OPEN ROOM', sisa: mulai + durasi - now };
+  return { kode: 'tutup', teks: 'Join ditutup' };
+}
+
+// ===== NAVIGASI =====
+function tampil(halaman) {
+  halamanAktif = halaman;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + halaman));
+  document.querySelectorAll('[data-go]').forEach(a => a.classList.toggle('aktif', a.dataset.go === halaman));
+  render();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-go]');
+  if (link) { e.preventDefault(); return tampil(link.dataset.go); }
+  const kartu = e.target.closest('.mode[data-mode]');
+  if (kartu) bukaDaftar(kartu.dataset.mode);
+});
+
+// ===== PENDAFTARAN =====
+function pendaftaranPenuh() { return db.bracket.length > 0 || db.tim.length >= maxTim(); }
+
+function bukaDaftar(m) {
+  if (pendaftaranPenuh()) {
+    toast('Pendaftaran sudah penuh. Silakan lihat ruang tunggu.', 'err');
+    return tampil('tunggu');
+  }
+  mode = m;
+  taruhan = CONFIG.BETS[0];
+  $('judulDaftar').innerHTML = 'Pendaftaran <span>' + m.replace('vs', ' VS ') + '</span>';
+  $('player2').classList.toggle('hidden', m !== '2vs2');
+  $('formDaftar').reset();
+  setFormMsg('');
+  renderBet();
+  ringkasan();
+  tampil('daftar');
+}
+
+function renderBet() {
+  const g = $('betGrid');
+  g.innerHTML = '';
+  CONFIG.BETS.forEach(b => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt' + (b === taruhan ? ' active' : '');
+    btn.textContent = rupiah(b);
+    btn.onclick = () => { taruhan = b; renderBet(); ringkasan(); };
+    g.appendChild(btn);
+  });
+}
+
+function dataForm() {
+  return {
+    mode,
+    nama1: v('nama1'),
+    nama2: mode === '2vs2' ? v('nama2') : '',
+    taruhan,
+    bayar: document.querySelector('input[name="bayar"]:checked').value
+  };
+}
+
+function ringkasan() {
+  const d = dataForm();
+  let h = `<strong>Ringkasan Pendaftaran</strong><br>
+    Mode: ${d.mode.replace('vs', ' VS ')}<br>
+    Player 1: ${esc(d.nama1 || '-')}<br>`;
+  if (mode === '2vs2') h += `Player 2: ${esc(d.nama2 || '-')}<br>`;
+  h += `Taruhan: ${rupiah(d.taruhan)}<br>Pembayaran: ${d.bayar === 'QRIS' ? 'QRIS All Payment' : 'Cash'}`;
+  $('summary').innerHTML = h;
+  $('qrisBox').classList.toggle('hidden', d.bayar !== 'QRIS');
+}
+
+$('qrisImg').src = CONFIG.QRIS_SRC;
+$('qrisImg').onerror = () => { $('qrisImg').style.display = 'none'; $('qrisNote').classList.remove('hidden'); };
+$('formDaftar').addEventListener('input', ringkasan);
+$('formDaftar').addEventListener('change', ringkasan);
+
+$('formDaftar').addEventListener('submit', async e => {
+  e.preventDefault();
+  setFormMsg('');
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await muatData();
+    if (pendaftaranPenuh()) { setFormMsg('Pendaftaran sudah penuh.'); return; }
+
+    const d = dataForm();
+    if (!d.nama1) return setFormMsg('Nama Player 1 wajib diisi.');
+    if (mode === '2vs2' && !d.nama2) return setFormMsg('Nama Player 2 wajib diisi.');
+
+    const urut = Math.max(0, ...db.tim.map(t => t.urut)) + 1;
+    const tim = { id: 'T' + Date.now(), ...d, mode, uid1: '', uid2: '', wa: '', lunas: false, urut, nomor: 0 };
+    const { error } = await sb.from('tim').insert(tim);
+    if (error) throw error;
+
+    // Tim terakhir masuk: pengocokan otomatis
+    if (urut === maxTim()) await buatBracket();
+
+    localStorage.setItem('ff_tim_saya', tim.id);
+    await muatData().catch(() => {});
+    setFormMsg('');
+    toast('Pendaftaran berhasil!', 'ok');
+    tampil('tunggu');
+  } catch (err) {
+    setFormMsg('Gagal menyimpan: ' + pesanError(err) + '. Pastikan SQL sudah dijalankan.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ===== PENGOCOKAN & BRACKET =====
+// Format 4 tim: Semifinal 1 (Tim 1 vs 4), Semifinal 2 (Tim 2 vs 3), lalu Final.
+// Format 8 tim: Perempat Final (1v8, 4v5, 2v7, 3v6), Semifinal, lalu Final.
+async function buatBracket() {
+  const n = maxTim();
+  const { data: semua, error: errTim } = await sb.from('tim').select('id,urut').order('urut');
+  if (errTim) throw errTim;
+  if (!semua || semua.length !== n) {
+    throw new Error(`Jumlah tim harus ${n}, saat ini ${semua ? semua.length : 0}`);
+  }
+
+  const u = acakArray(semua.map(t => t.id));
+  for (let i = 0; i < u.length; i++) {
+    const { error } = await sb.from('tim').update({ nomor: i + 1 }).eq('id', u[i]);
+    if (error) throw error;
+  }
+
+  const baru = (id, tahap, a, b, srcA, srcB) => ({
+    id, tahap, team_a: a, team_b: b, src_a: srcA, src_b: srcB,
+    pemenang: null, waktu: '', room_id: '', room_pass: '', durasi_join: CONFIG.DURASI_JOIN_DEFAULT
+  });
+
+  let rows;
+  if (n === 4) {
+    rows = [
+      baru('SF-1', 'Semifinal', u[0], u[3], null, null),
+      baru('SF-2', 'Semifinal', u[1], u[2], null, null),
+      baru('F', 'Final', null, null, 'SF-1', 'SF-2')
+    ];
+  } else {
+    rows = [
+      baru('QF-1', 'Perempat Final', u[0], u[7], null, null),
+      baru('QF-2', 'Perempat Final', u[3], u[4], null, null),
+      baru('QF-3', 'Perempat Final', u[1], u[6], null, null),
+      baru('QF-4', 'Perempat Final', u[2], u[5], null, null),
+      baru('SF-1', 'Semifinal', null, null, 'QF-1', 'QF-2'),
+      baru('SF-2', 'Semifinal', null, null, 'QF-3', 'QF-4'),
+      baru('F', 'Final', null, null, 'SF-1', 'SF-2')
+    ];
+  }
+
+  const hapus = await sb.from('bracket').delete().neq('id', '');
+  if (hapus.error) throw hapus.error;
+  const { error } = await sb.from('bracket').insert(rows);
+  if (error) throw error;
+}
+
+// Set pemenang (win) atau batalkan (null), lalu hitung ulang laga berikutnya
+async function setPemenang(id, teamId) {
+  const rows = db.bracket.map(m => ({ ...m }));
+  const sumber = rows.find(m => m.id === id);
+  sumber.pemenang = teamId || null;
+  for (let pass = 0; pass < 3; pass++) {
+    rows.forEach(n => {
+      if (n.src_a) n.team_a = rows.find(x => x.id === n.src_a).pemenang;
+      if (n.src_b) n.team_b = rows.find(x => x.id === n.src_b).pemenang;
+      if (n.pemenang && n.pemenang !== n.team_a && n.pemenang !== n.team_b) n.pemenang = null;
+    });
+  }
+  const { error } = await sb.from('bracket').upsert(rows);
+  if (error) throw error;
+}
+
+async function simpanMatch(id, isi) {
+  const { error } = await sb.from('bracket').update(isi).eq('id', id);
+  if (error) throw error;
+}
+
+async function simpanPengaturan(kunci, nilai) {
+  const { error } = await sb.from('pengaturan').upsert({ kunci, nilai }, { onConflict: 'kunci' });
+  if (error) throw error;
+}
+
+async function hapusTim(id) {
+  const { data, error } = await sb.from('tim').delete().eq('id', id).select();
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error('Tim tidak terhapus. Jalankan SQL grant (delete) di SQL Editor, lalu coba lagi.');
+  }
+  if (localStorage.getItem('ff_tim_saya') === id) localStorage.removeItem('ff_tim_saya');
+}
+
+async function resetSemua() {
+  const a = await sb.from('bracket').delete().neq('id', '').select();
+  if (a.error) throw a.error;
+  const t = await sb.from('tim').delete().neq('id', '').select();
+  if (t.error) throw t.error;
+  const p = await sb.from('pengaturan').delete().in('kunci', ['mulai', 'mvp']).select();
+  if (p.error) throw p.error;
+  localStorage.removeItem('ff_tim_saya');
+}
+
+// ===== TAMPILAN LAGA =====
+function slotTim(id, menangId) {
+  if (!id) return `<div class="slot kosong">Menunggu pemenang</div>`;
+  const t = cariTim(id);
+  const menang = menangId === id;
+  const kalah = !!menangId && !menang;
+  const tag = menang ? '<span class="tag win">(win)</span>' : kalah ? '<span class="tag elim">(eliminasi)</span>' : '';
+  const label = t ? `<span><span class="no">Tim ${t.nomor || '-'}</span> · ${esc(namaTim(t))}${tag}</span>` : '<span>-</span>';
+  return `<div class="slot${menang ? ' menang' : ''}${kalah ? ' kalah' : ''}">${label}${menang ? '✔' : ''}</div>`;
+}
+
+function kartuMatch(m) {
+  const st = statusMatch(m);
+  let info = '';
+  if (st.kode === 'open') {
+    info = `<div class="room-box">🔓 <b>OPEN ROOM</b><br>
+      ID Room: <b>${m.room_id ? esc(m.room_id) : 'belum diisi admin'}</b><br>
+      Password: <b>${m.room_pass ? esc(m.room_pass) : 'belum diisi admin'}</b><br>
+      Sisa waktu join: <b>${fmtSisa(st.sisa)}</b></div>`;
+  } else if (st.kode === 'tunggu') {
+    info = `<div class="waktu">Mulai dalam <span class="hitung-kecil">${fmtSisa(st.sisa)}</span></div>`;
+  }
+  return `<div class="match">
+    <div class="mhead"><small>${esc(m.tahap)} · ${esc(m.id)}</small><span class="st ${st.kode}">${st.teks}</span></div>
+    ${slotTim(m.team_a, m.pemenang)}
+    ${slotTim(m.team_b, m.pemenang)}
+    <div class="waktu">🕒 ${waktuTampil(m.waktu)}</div>
+    ${info}
+  </div>`;
+}
+
+// Juara 1 = pemenang Final, Juara 2 = tim yang kalah di Final, plus pemain terbaik
+function juaraHtml() {
+  const h = CONFIG.HADIAH[maxTim()];
+  const f = cariMatch('F');
+  const j1 = f && f.pemenang ? cariTim(f.pemenang) : null;
+  const idKalah = f && f.pemenang ? (f.team_a === f.pemenang ? f.team_b : f.team_a) : null;
+  const j2 = idKalah ? cariTim(idKalah) : null;
+  return `<div class="juara-grid">
+    <div class="jcard j1">
+      <small>🥇 Juara 1</small>
+      <b>${j1 ? esc(namaTim(j1)) : 'Menunggu final'}</b>
+      <span>Hadiah ${rupiah(h.juara1)}</span>
+    </div>
+    <div class="jcard j2">
+      <small>🥈 Juara 2</small>
+      <b>${j2 ? esc(namaTim(j2)) : 'Menunggu final'}</b>
+      <span>Hadiah ${rupiah(h.juara2)}</span>
+    </div>
+    <div class="jcard j3">
+      <small>⭐ Pemain Terbaik</small>
+      <b>${db.mvp ? esc(db.mvp) : 'Belum ditentukan'}</b>
+      <span>Ditentukan admin</span>
+    </div>
+  </div>`;
+}
+
+function renderBracket() {
+  const w = $('bracketWrap');
+  if (!db.bracket.length) {
+    w.innerHTML = `<div class="panel"><p class="msg">Bracket belum dibuat. Menunggu ${maxTim()} tim mendaftar (saat ini ${db.tim.length} tim).</p></div>`;
+    return;
+  }
+  const kolom = TAHAP
+    .map(t => ({ t, laga: bracketTerurut().filter(m => m.tahap === t) }))
+    .filter(k => k.laga.length);
+  w.innerHTML = `<div class="bracket">` +
+    kolom.map(k => `<div class="kolom"><h3>${k.t}</h3>${k.laga.map(kartuMatch).join('')}</div>`).join('') +
+    `</div>${juaraHtml()}`;
+}
+
+// ===== RUANG TUNGGU =====
+function renderTunggu() {
+  const n = db.tim.length;
+  const total = maxTim();
+  $('progressBar').style.width = (n / total * 100) + '%';
+  $('tungguInfo').textContent = db.bracket.length
+    ? 'Tim sudah lengkap dan dikocok otomatis. Jadwal laga tampil di bawah.'
+    : `${n} dari ${total} tim terdaftar. Menunggu ${total - n} tim lagi.`;
+  $('tungguAksi').innerHTML = db.bracket.length
+    ? '<button class="btn btn-small" data-go="bracket">Lihat Bracket</button>'
+    : '<button class="btn btn-ghost btn-small" data-go="home">Daftar Tim Lain</button>';
+
+  const saya = localStorage.getItem('ff_tim_saya');
+  const daftar = db.bracket.length
+    ? [...db.tim].sort((a, b) => (a.nomor || 99) - (b.nomor || 99))
+    : db.tim;
+  $('listTim').innerHTML = daftar.length
+    ? daftar.map((t, i) => `
+        <div class="tim ${t.id === saya ? 'saya' : ''}">
+          <div class="tim-no">${t.nomor || i + 1}</div>
+          <div><strong>${esc(namaTim(t))}</strong>${t.id === saya ? ' <span class="badge">ANDA</span>' : ''}<br>
+          <small>${t.mode.replace('vs', ' VS ')}${t.nomor ? ' · Tim ' + t.nomor : ''}</small></div>
+        </div>`).join('')
+    : '<p class="msg">Belum ada tim yang mendaftar.</p>';
+
+  if (!db.bracket.length) {
+    $('listMatch').innerHTML = '<p class="msg">Jadwal laga (-) akan muncul otomatis setelah tim lengkap dan dikocok.</p>';
+    return;
+  }
+  $('listMatch').innerHTML = TAHAP.map(t => {
+    const laga = bracketTerurut().filter(m => m.tahap === t);
+    if (!laga.length) return '';
+    return `<div class="grup-head"><h4>${t}</h4></div><div class="match-list">${laga.map(kartuMatch).join('')}</div>`;
+  }).join('');
+}
+
+// ===== ADMIN =====
+function renderAdmin() {
+  const w = $('adminWrap');
+  if (!adminOk) {
+    if ($('passAdmin')) return;
+    w.innerHTML = `
+      <div class="panel" style="max-width:420px;margin:0 auto">
+        <h2 class="judul">Login <span>Admin</span></h2>
+        <div class="field"><label for="passAdmin">Password</label><input type="password" id="passAdmin" placeholder="Masukkan password admin"></div>
+        <button class="btn btn-block" id="btnLogin">Masuk</button>
+        <p class="msg" id="msgLogin"></p>
+      </div>`;
+    const login = () => {
+      if ($('passAdmin').value === CONFIG.PASSWORD_ADMIN) {
+        adminOk = true;
+        sessionStorage.setItem('ff_admin', '1');
+        toast('Login admin berhasil', 'ok');
+        renderAdmin();
+      } else $('msgLogin').textContent = 'Password salah.';
+    };
+    $('btnLogin').onclick = login;
+    $('passAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    return;
+  }
+
+  const total = maxTim();
+  const adaPemenang = db.bracket.some(m => m.pemenang);
+  const baris = db.tim.map((t, i) => `
+    <tr>
+      <td>${t.nomor || i + 1}</td>
+      <td>${esc(namaTim(t))}<br><small style="color:var(--muted)">${t.mode.replace('vs', ' VS ')}</small></td>
+      <td>${rupiah(t.taruhan)}</td>
+      <td>${t.bayar}</td>
+      <td><button class="btn btn-small ${t.lunas ? '' : 'btn-ghost'}" data-aksi="lunas" data-id="${t.id}">${t.lunas ? 'Lunas' : 'Tandai lunas'}</button></td>
+      <td><button class="btn btn-small btn-danger" data-aksi="hapus" data-id="${t.id}" ${db.bracket.length ? 'disabled' : ''}>Hapus</button></td>
+    </tr>`).join('');
+
+  const barisTim = (m, id) => {
+    if (!id) return '';
+    const t = cariTim(id);
+    const menang = m.pemenang === id;
+    const kalah = !!m.pemenang && !menang;
+    const tag = menang ? '<span class="tag win">(win)</span>' : kalah ? '<span class="tag elim">(eliminasi)</span>' : '';
+    const tombol = menang
+      ? `<button class="btn btn-small btn-ghost" data-aksi="win" data-id="${m.id}" data-team="">Batalkan</button>`
+      : `<button class="btn btn-small" data-aksi="win" data-id="${m.id}" data-team="${id}">Set Win</button>`;
+    return `<div class="trow"><span>Tim ${t?.nomor || '-'} · ${esc(t ? namaTim(t) : '-')}${tag}</span>${tombol}</div>`;
+  };
+
+  const editorLaga = db.bracket.length
+    ? bracketTerurut().map(m => {
+        const st = statusMatch(m);
+        return `
+          <div class="match-admin">
+            <div class="head"><span>${esc(m.tahap)} (${m.id})</span><span class="st ${st.kode}">${st.teks}</span></div>
+            <div class="grid2">
+              <div class="field"><label for="waktu-${m.id}">Waktu main (kosong = "-")</label>
+                <input type="datetime-local" id="waktu-${m.id}" value="${keLokal(m.waktu)}"></div>
+              <div class="field"><label for="durasi-${m.id}">Durasi join (menit)</label>
+                <input type="number" min="1" id="durasi-${m.id}" value="${m.durasi_join || CONFIG.DURASI_JOIN_DEFAULT}"></div>
+              <div class="field"><label for="roomid-${m.id}">ID Room</label>
+                <input type="text" id="roomid-${m.id}" value="${esc(m.room_id || '')}" placeholder="Isi saat OPEN ROOM"></div>
+              <div class="field"><label for="roompass-${m.id}">Password Room</label>
+                <input type="text" id="roompass-${m.id}" value="${esc(m.room_pass || '')}" placeholder="Isi saat OPEN ROOM"></div>
+            </div>
+            <button class="btn btn-small" data-aksi="simpanMatch" data-id="${m.id}">Simpan Jadwal & Room</button>
+            <div style="margin-top:16px">
+              <label style="color:var(--muted);font-size:.88rem">Hasil laga</label>
+              <div style="margin-top:6px">
+                ${barisTim(m, m.team_a) || '<div class="msg">Menunggu lawan</div>'}
+                ${barisTim(m, m.team_b) || ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('')
+    : `<p class="msg">Bracket akan dibuat otomatis saat ${total} tim sudah terdaftar.</p>`;
+
+  w.innerHTML = `
+    <div class="panel" style="margin-bottom:18px">
+      <div class="admin-bar"><span>Login sebagai <b>Admin</b></span><button class="btn btn-ghost btn-small" data-aksi="keluar">Keluar Admin</button></div>
+      <h2 class="judul">Format <span>Turnamen</span></h2>
+      <div class="row-inline">
+        <div class="field"><label for="inputFormat">Jumlah tim</label>
+          <select id="inputFormat" ${db.bracket.length ? 'disabled' : ''}>
+            <option value="4" ${db.format === 4 ? 'selected' : ''}>4 Tim (Semifinal & Final)</option>
+            <option value="8" ${db.format === 8 ? 'selected' : ''}>8 Tim (Perempat, Semifinal, Final)</option>
+          </select></div>
+        <button class="btn" data-aksi="simpanFormat" ${db.bracket.length ? 'disabled' : ''}>Simpan Format</button>
+      </div>
+      <p class="msg">Format hanya bisa diubah sebelum bracket dibuat. Jika bracket sudah ada, tekan Reset Semua Data dulu.</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h2 class="judul">Jadwal <span>Fast Tour</span></h2>
+      <div class="row-inline">
+        <div class="field"><label for="inputMulai">Waktu mulai turnamen</label>
+          <input type="datetime-local" id="inputMulai" value="${keLokal(db.mulai)}"></div>
+        <button class="btn" data-aksi="simpanMulai">Simpan Jadwal</button>
+      </div>
+      <p class="msg">Jadwal ini tampil sebagai hitung mundur di Beranda dan Ruang Tunggu.</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h2 class="judul">Admin · <span>Daftar Tim (${db.tim.length}/${total})</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Tim</th><th>Taruhan</th><th>Bayar</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${baris || '<tr><td colspan="6">Belum ada pendaftar.</td></tr>'}</tbody>
+        </table>
+      </div>
+      <p class="msg">Tombol Hapus hanya aktif sebelum bracket dibuat.</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h2 class="judul">Pemain <span>Terbaik</span></h2>
+      <div class="row-inline">
+        <div class="field"><label for="inputMvp">Nama pemain terbaik</label>
+          <input type="text" id="inputMvp" value="${esc(db.mvp)}" placeholder="Contoh: Poluss"></div>
+        <button class="btn" data-aksi="simpanMvp">Simpan</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h2 class="judul">Jadwal, Room & <span>Hasil Laga</span></h2>
+      <p class="msg" style="margin-bottom:14px">Saat waktu main tiba, laga berubah menjadi OPEN ROOM selama durasi join. Tekan <b>Set Win</b> pada tim pemenang; tim lawan otomatis menjadi (eliminasi).</p>
+      ${editorLaga}
+    </div>
+
+    <div class="panel">
+      <h2 class="judul">Pengaturan</h2>
+      <div class="toolbar">
+        <button class="btn" data-aksi="acak" ${(!db.bracket.length || adaPemenang) ? 'disabled' : ''}>Acak Ulang Bracket</button>
+        <button class="btn btn-danger" data-aksi="reset">Reset Semua Data</button>
+      </div>
+      <p class="msg">Acak ulang hanya bisa jika belum ada pemenang.</p>
+    </div>`;
+}
+
+async function jalankan(fn, sukses = 'Berhasil disimpan') {
+  if (!adminOk) { toast('Harus login admin dulu', 'err'); return; }
+  try {
+    await fn();
+    await muatData();
+    if (sukses) toast(sukses, 'ok');
+  } catch (err) {
+    toast('Gagal: ' + pesanError(err), 'err');
+  }
+  render();
+}
+
+$('adminWrap').addEventListener('click', async e => {
+  const b = e.target.closest('[data-aksi]');
+  if (!b || b.disabled) return;
+  if (!adminOk) { toast('Harus login admin dulu', 'err'); return; }
+  const aksi = b.dataset.aksi, id = b.dataset.id;
+
+  if (aksi === 'keluar') {
+    adminOk = false;
+    sessionStorage.removeItem('ff_admin');
+    toast('Anda sudah keluar dari admin');
+    return render();
+  }
+  if (aksi === 'simpanFormat') {
+    const nilai = $('inputFormat').value;
+    if (db.tim.length > Number(nilai)) {
+      toast(`Sudah ada ${db.tim.length} tim, lebih dari ${nilai}. Hapus tim dulu.`, 'err');
+      return;
+    }
+    return jalankan(() => simpanPengaturan('format', nilai), 'Format turnamen disimpan');
+  }
+  if (aksi === 'simpanMulai') {
+    const nilai = $('inputMulai').value;
+    return jalankan(() => simpanPengaturan('mulai', nilai ? new Date(nilai).toISOString() : ''), 'Jadwal turnamen disimpan');
+  }
+  if (aksi === 'simpanMvp') {
+    const nilai = $('inputMvp').value.trim();
+    return jalankan(() => simpanPengaturan('mvp', nilai), 'Pemain terbaik disimpan');
+  }
+  if (aksi === 'simpanMatch') {
+    const waktu = $('waktu-' + id).value;
+    const durasi = Math.max(1, parseInt($('durasi-' + id).value, 10) || CONFIG.DURASI_JOIN_DEFAULT);
+    const isi = {
+      waktu: waktu ? new Date(waktu).toISOString() : '',
+      durasi_join: durasi,
+      room_id: $('roomid-' + id).value.trim(),
+      room_pass: $('roompass-' + id).value.trim()
+    };
+    return jalankan(() => simpanMatch(id, isi), 'Jadwal & room laga disimpan');
+  }
+  if (aksi === 'win') {
+    const teamId = b.dataset.team || null;
+    const pesan = teamId ? 'Hasil laga disimpan: tim pemenang (win), lawan (eliminasi)' : 'Hasil laga dibatalkan';
+    return jalankan(() => setPemenang(id, teamId), pesan);
+  }
+  if (aksi === 'lunas') {
+    const t = cariTim(id);
+    return jalankan(async () => {
+      const { error } = await sb.from('tim').update({ lunas: !t.lunas }).eq('id', id);
+      if (error) throw error;
+    }, 'Status pembayaran diperbarui');
+  }
+  if (aksi === 'hapus') {
+    const t = cariTim(id);
+    const ok = await tanya('Hapus tim?', `Tim "${namaTim(t)}" akan dihapus permanen dari daftar.`, 'Ya, hapus', true);
+    if (!ok) return;
+    return jalankan(() => hapusTim(id), 'Tim berhasil dihapus');
+  }
+  if (aksi === 'acak') {
+    const ok = await tanya('Acak ulang bracket?', 'Tim akan dikocok ulang dan jadwal laga dibuat dari awal.', 'Ya, acak');
+    if (!ok) return;
+    return jalankan(buatBracket, 'Bracket berhasil diacak ulang');
+  }
+  if (aksi === 'reset') {
+    const ok = await tanya('Reset semua data?', 'Semua tim, bracket, jadwal, dan pemain terbaik akan dihapus. Tindakan ini tidak bisa dibatalkan.', 'Ya, reset semua', true);
+    if (!ok) return;
+    return jalankan(resetSemua, 'Semua data sudah direset');
+  }
+});
+
+// ===== INIT =====
+async function mulai() {
+  renderBet();
+  ringkasan();
+  if (!sb) return;
+  try {
+    await muatData();
+    sembunyikanError();
+  } catch (e) {
+    tampilError('Gagal terhubung ke database: ' + pesanError(e));
+  }
+  mulaiRealtime();
+  render();
+}
+mulai();
+</script>
+</body>
+</html>
